@@ -1,0 +1,743 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IsoHealthGuide SA | Clinical Workspace</title>
+<style>
+:root{
+ --green:#146b58;
+ --dark:#143c34;
+ --mint:#e9f5ef;
+ --bg:#f5f8f6;
+ --border:#dce8e1;
+ --muted:#697b74;
+ --red:#a62e2e;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--dark);
+ font-family:system-ui,-apple-system,Arial,sans-serif;
+ line-height:1.5;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible{
+ outline:3px solid #81c6ad;
+ outline-offset:2px;
+}
+header{
+ background:white;
+ border-bottom:1px solid var(--border);
+ padding:18px 5%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+}
+.brand{font-size:21px;font-weight:800}
+.brand span{color:#2a9a78}
+.subbrand{font-size:12px;color:var(--muted)}
+.header-right{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pill{
+ display:inline-block;
+ padding:5px 12px;
+ border-radius:30px;
+ background:var(--mint);
+ color:var(--green);
+ font-size:12px;
+ font-weight:800;
+}
+.pill.warning{background:#fff0d7;color:#8c5a10}
+.pill.blue{background:#e9f0ff;color:#315d9c}
+button{
+ border:0;
+ border-radius:9px;
+ background:var(--green);
+ color:white;
+ padding:11px 17px;
+ font-weight:700;
+}
+button.secondary{
+ background:white;
+ color:var(--green);
+ border:1px solid var(--green);
+}
+button.danger{
+ background:white;
+ color:var(--red);
+ border:1px solid #dfb4b4;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+.layout{
+ display:grid;
+ grid-template-columns:240px minmax(0,1fr);
+ min-height:calc(100vh - 80px);
+}
+aside{
+ background:white;
+ border-right:1px solid var(--border);
+ padding:25px 15px;
+}
+.nav-title{
+ font-size:11px;
+ text-transform:uppercase;
+ letter-spacing:1.5px;
+ color:var(--muted);
+ font-weight:800;
+ padding:10px;
+}
+.nav-button{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:transparent;
+ color:var(--dark);
+ margin:5px 0;
+}
+.nav-button.active{background:var(--mint);color:var(--green)}
+main{padding:35px;max-width:1400px;width:100%;margin:auto}
+h1{font-size:32px;margin:5px 0 10px}
+h2{font-size:24px;margin:0 0 15px}
+h3{font-size:18px;margin:0 0 12px}
+p{margin:8px 0 15px}
+.muted{color:var(--muted)}
+.eyebrow{
+ color:var(--green);
+ font-size:12px;
+ font-weight:800;
+ letter-spacing:1.5px;
+ text-transform:uppercase;
+}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:16px;
+ padding:24px;
+ margin-bottom:18px;
+ box-shadow:0 4px 20px #143c3407;
+}
+.metric{font-size:34px;font-weight:800}
+label{display:block;font-weight:700;font-size:14px;margin:15px 0 6px}
+input,textarea,select{
+ width:100%;
+ border:1px solid #cadbd2;
+ border-radius:9px;
+ padding:12px;
+ background:white;
+ color:var(--dark);
+}
+textarea{min-height:105px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.notice{
+ background:#fff7e7;
+ border:1px solid #ecd9a7;
+ border-radius:11px;
+ padding:16px;
+ margin:20px 0;
+}
+.patient{
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:17px;
+ margin:12px 0;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+}
+.patient strong{display:block}
+.record{
+ padding:15px;
+ border:1px solid var(--border);
+ border-left:4px solid var(--green);
+ border-radius:10px;
+ margin:12px 0;
+ background:#fcfefd;
+}
+.record strong{display:block}
+.record p{white-space:pre-wrap;overflow-wrap:anywhere}
+.small{font-size:13px}
+.section-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+}
+.divider{border-top:1px solid var(--border);margin:20px 0}
+.empty{padding:25px;color:var(--muted);text-align:center}
+#toast{
+ position:fixed;
+ right:20px;
+ bottom:20px;
+ background:var(--dark);
+ color:white;
+ padding:14px 20px;
+ border-radius:10px;
+ z-index:20;
+ max-width:340px;
+}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ aside{border-right:0;border-bottom:1px solid var(--border)}
+ .grid,.two{grid-template-columns:1fr}
+ main{padding:20px}
+ .nav-button{display:inline-block;width:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<div class="brand">iso<span>healthguide</span> SA</div>
+<div class="subbrand">Healthcare Professional Workspace</div>
+</div>
+<div class="header-right">
+<span class="pill warning">DEMO ONLY</span>
+<label for="roleSelect" style="margin:0">Demo role</label>
+<select id="roleSelect" style="width:auto">
+<option value="doctor">Doctor</option>
+<option value="nurse">Nurse</option>
+</select>
+<span id="roleBadge" class="pill">Doctor</span>
+</div>
+</header>
+
+<div class="layout">
+<aside>
+<div class="nav-title">Clinical workspace</div>
+<button class="nav-button active" data-view="dashboard">
+Dashboard
+</button>
+<button class="nav-button" data-view="patients">
+Patients
+</button>
+<button class="nav-button" data-view="consultations">
+Consultations
+</button>
+<button class="nav-button" data-view="medications">
+Medication Instructions
+</button>
+<button class="nav-button" data-view="prescriptions">
+Prescriptions
+</button>
+<div class="divider"></div>
+<div class="nav-title">Prototype status</div>
+<p class="small muted" style="padding:10px">
+Fictional records only. No live patient database,
+clinical authorisation or electronic prescribing.
+</p>
+</aside>
+
+<main>
+
+<section id="dashboardView">
+<div class="eyebrow">Clinical workspace</div>
+<h1>Welcome to IsoHealthGuide</h1>
+<p class="muted">
+A connected approach to patient communication,
+consultation documentation and medication instructions.
+</p>
+
+<div class="notice">
+<strong>Development environment</strong>
+<p>
+All patient names and clinical entries in this demonstration
+must be fictional. The doctor and nurse selector only
+simulates roles. It does not verify professional credentials
+or provide secure access control.
+</p>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="muted">Demo patients</div>
+<div class="metric" id="patientCount">0</div>
+</div>
+<div class="card">
+<div class="muted">Consultation notes</div>
+<div class="metric" id="consultationCount">0</div>
+</div>
+<div class="card">
+<div class="muted">Medication records</div>
+<div class="metric" id="medicationCount">0</div>
+</div>
+</div>
+
+<div class="two">
+<div class="card">
+<h3>Clinical documentation</h3>
+<p>
+Record fictional consultation notes and prepare
+medication instructions for review.
+</p>
+<button data-go="consultations">Open Consultations</button>
+</div>
+<div class="card">
+<h3>Patient communication</h3>
+<p>
+Explore how approved instructions could eventually
+be shared through Help Me Remember.
+</p>
+<button data-go="medications">Medication Workspace</button>
+</div>
+</div>
+
+<div class="card">
+<h3>Current development stage</h3>
+<p><span class="pill">Phase 6A</span></p>
+<p>
+Healthcare professional interface, role simulation,
+consultation notes and medication approval workflow.
+</p>
+</div>
+</section>
+
+<section id="patientsView" hidden>
+<div class="eyebrow">Patient management</div>
+<h1>Patient Directory</h1>
+<p class="muted">Fictional records for interface testing.</p>
+
+<div class="card">
+<label for="patientSearch">Search patients</label>
+<input id="patientSearch" placeholder="Search by name or demo ID">
+<div id="patientList"></div>
+</div>
+</section>
+
+<section id="consultationsView" hidden>
+<div class="eyebrow">Clinical documentation</div>
+<h1>Consultation Notes</h1>
+<p class="muted">
+Record fictional consultation information for
+testing the clinical workflow.
+</p>
+
+<div class="two">
+<div class="card">
+<h3>New consultation note</h3>
+<form id="consultationForm">
+<label for="consultationPatient">Select patient</label>
+<select id="consultationPatient" required></select>
+
+<label for="consultationReason">Reason for visit</label>
+<textarea id="consultationReason"
+maxlength="500" required></textarea>
+
+<label for="consultationNotes">Clinical notes</label>
+<textarea id="consultationNotes"
+maxlength="1500" required></textarea>
+
+<label for="consultationFollowup">Follow-up instructions</label>
+<textarea id="consultationFollowup"
+maxlength="500"></textarea>
+
+<button type="submit" style="margin-top:20px">
+Save Demo Note
+</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Consultation history</h3>
+<div id="consultationList"></div>
+</div>
+</div>
+</section>
+
+<section id="medicationsView" hidden>
+<div class="eyebrow">Help Me Remember integration</div>
+<h1>Medication Instructions</h1>
+<p class="muted">
+Prepare and review fictional instructions that could
+later appear in the patient's Help Me Remember section.
+</p>
+
+<div class="notice">
+Medication information must originate from an appropriately
+authorised healthcare professional. This demonstration
+does not recommend medication, calculate doses or
+validate prescriptions.
+</div>
+
+<div class="two">
+<div class="card">
+<h3>Create medication instruction</h3>
+<form id="medicationForm">
+<label for="medicationPatient">Select patient</label>
+<select id="medicationPatient" required></select>
+
+<label for="medicationName">Medication name</label>
+<input id="medicationName" maxlength="120"
+placeholder="Fictional Medicine A" required>
+
+<label for="medicationInstructions">
+Instructions recorded by healthcare professional
+</label>
+<textarea id="medicationInstructions"
+maxlength="1000"
+placeholder="Fictional training instructions only"
+required></textarea>
+
+<label for="medicationSchedule">Schedule description</label>
+<input id="medicationSchedule" maxlength="200"
+placeholder="Example: fictional schedule for testing">
+
+<label for="medicationNotes">Additional notes</label>
+<textarea id="medicationNotes" maxlength="500"></textarea>
+
+<button type="submit" style="margin-top:20px">
+Save as Draft
+</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Medication review queue</h3>
+<p class="small muted">
+The demo doctor role can approve records.
+The demo nurse role can create drafts but cannot
+approve them in this prototype.
+</p>
+<div id="medicationList"></div>
+</div>
+</div>
+</section>
+
+<section id="prescriptionsView" hidden>
+<div class="eyebrow">Clinical documents</div>
+<h1>Prescription Management</h1>
+<p class="muted">
+Planned functionality for authorised healthcare professionals.
+</p>
+
+<div class="card">
+<h2>Electronic Prescription Workspace</h2>
+<span class="pill warning">Not yet active</span>
+<p>
+Future functionality will include professional identity
+verification, prescription authorisation, secure documents,
+patient access and a complete audit history.
+</p>
+
+<div class="notice">
+This prototype cannot create, sign, issue or transmit
+a legally valid prescription. No prescription uploads
+are accepted in this version.
+</div>
+
+<h3>Planned capabilities</h3>
+<p>Professional registration and scope verification</p>
+<p>Prescriber-controlled document approval</p>
+<p>Secure patient document access</p>
+<p>Prescription version history</p>
+<p>Revocation and correction workflows</p>
+<p>Access and activity audit trails</p>
+</div>
+</section>
+
+</main>
+</div>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const patients=[
+ {id:"DEMO-001",name:"Demo Patient One",language:"isiZulu"},
+ {id:"DEMO-002",name:"Demo Patient Two",language:"Sesotho"},
+ {id:"DEMO-003",name:"Demo Patient Three",language:"Afrikaans"},
+ {id:"DEMO-004",name:"Demo Patient Four",language:"English"}
+];
+
+let role="doctor";
+let consultations=[];
+let medications=[];
+let currentView="dashboard";
+
+function notify(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.hidden=false;
+ clearTimeout(notify.timer);
+ notify.timer=setTimeout(()=>el.hidden=true,3500);
+}
+
+function showView(name){
+ currentView=name;
+ ["dashboard","patients","consultations",
+  "medications","prescriptions"].forEach(view=>{
+  $(view+"View").hidden=view!==name;
+ });
+ document.querySelectorAll("[data-view]").forEach(button=>{
+  button.classList.toggle(
+   "active",button.dataset.view===name
+  );
+ });
+ renderAll();
+}
+
+document.querySelectorAll("[data-view]").forEach(button=>{
+ button.onclick=()=>showView(button.dataset.view);
+});
+document.querySelectorAll("[data-go]").forEach(button=>{
+ button.onclick=()=>showView(button.dataset.go);
+});
+
+$("roleSelect").addEventListener("change",event=>{
+ role=event.target.value;
+ $("roleBadge").textContent=
+  role==="doctor"?"Doctor — Demo":"Nurse — Demo";
+ notify("Demo role changed. This is not authentication.");
+ renderAll();
+});
+
+function populatePatientSelectors(){
+ ["consultationPatient","medicationPatient"].forEach(id=>{
+  const select=$(id);
+  select.replaceChildren();
+  patients.forEach(patient=>{
+   const option=document.createElement("option");
+   option.value=patient.id;
+   option.textContent=patient.name+" ("+patient.id+")";
+   select.append(option);
+  });
+ });
+}
+
+function renderPatients(){
+ const list=$("patientList");
+ const query=$("patientSearch").value.toLowerCase().trim();
+ list.replaceChildren();
+
+ const filtered=patients.filter(p=>
+  p.name.toLowerCase().includes(query)||
+  p.id.toLowerCase().includes(query)
+ );
+
+ if(!filtered.length){
+  const empty=document.createElement("p");
+  empty.className="empty";
+  empty.textContent="No demo patients found.";
+  list.append(empty);
+  return;
+ }
+
+ filtered.forEach(patient=>{
+  const card=document.createElement("div");
+  card.className="patient";
+
+  const details=document.createElement("div");
+  const name=document.createElement("strong");
+  name.textContent=patient.name;
+
+  const meta=document.createElement("span");
+  meta.className="muted small";
+  meta.textContent=
+   patient.id+" · Preferred language: "+patient.language;
+
+  details.append(name,meta);
+
+  const button=document.createElement("button");
+  button.className="secondary";
+  button.textContent="Open Record";
+  button.onclick=()=>openPatient(patient.id);
+
+  card.append(details,button);
+  list.append(card);
+ });
+}
+
+$("patientSearch").addEventListener("input",renderPatients);
+
+function openPatient(id){
+ $("consultationPatient").value=id;
+ $("medicationPatient").value=id;
+ showView("consultations");
+ notify("Fictional patient selected.");
+}
+
+function patientName(id){
+ return patients.find(p=>p.id===id)?.name||"Unknown";
+}
+
+function makeText(tag,text,className){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ if(className)el.className=className;
+ return el;
+}
+
+$("consultationForm").addEventListener("submit",event=>{
+ event.preventDefault();
+
+ consultations.unshift({
+  id:crypto.randomUUID(),
+  patientId:$("consultationPatient").value,
+  reason:$("consultationReason").value.trim(),
+  notes:$("consultationNotes").value.trim(),
+  followup:$("consultationFollowup").value.trim(),
+  role,
+  createdAt:new Date().toISOString()
+ });
+
+ $("consultationForm").reset();
+ renderAll();
+ notify("Demo consultation note saved for this session.");
+});
+
+function renderConsultations(){
+ const list=$("consultationList");
+ list.replaceChildren();
+
+ if(!consultations.length){
+  list.append(makeText(
+   "p","No consultation notes recorded yet.","empty"
+  ));
+  return;
+ }
+
+ consultations.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="record";
+
+  card.append(
+   makeText("strong",patientName(item.patientId)),
+   makeText("p","Reason: "+item.reason),
+   makeText("p","Notes: "+item.notes),
+   makeText("p","Follow-up: "+(item.followup||"None recorded")),
+   makeText("p",
+    "Entered using demo role: "+item.role+
+    " · "+new Date(item.createdAt).toLocaleString(),
+    "small muted")
+  );
+  list.append(card);
+ });
+}
+
+$("medicationForm").addEventListener("submit",event=>{
+ event.preventDefault();
+
+ medications.unshift({
+  id:crypto.randomUUID(),
+  patientId:$("medicationPatient").value,
+  name:$("medicationName").value.trim(),
+  instructions:$("medicationInstructions").value.trim(),
+  schedule:$("medicationSchedule").value.trim(),
+  notes:$("medicationNotes").value.trim(),
+  status:"draft",
+  enteredBy:role,
+  approvedBy:null,
+  createdAt:new Date().toISOString()
+ });
+
+ $("medicationForm").reset();
+ renderAll();
+ notify("Medication instruction saved as a demo draft.");
+});
+
+function renderMedications(){
+ const list=$("medicationList");
+ list.replaceChildren();
+
+ if(!medications.length){
+  list.append(makeText(
+   "p","No medication drafts created yet.","empty"
+  ));
+  return;
+ }
+
+ medications.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="record";
+
+  card.append(
+   makeText("strong",item.name),
+   makeText("p","Patient: "+patientName(item.patientId)),
+   makeText("p","Instructions: "+item.instructions),
+   makeText("p","Schedule: "+(item.schedule||"Not recorded")),
+   makeText("p","Notes: "+(item.notes||"None")),
+   makeText("p","Entered using demo role: "+item.enteredBy,
+    "small muted")
+  );
+
+  const status=makeText(
+   "span",
+   item.status==="approved"?"Demo approved":"Draft",
+   item.status==="approved"?"pill":"pill warning"
+  );
+  card.append(status);
+
+  if(item.status==="draft"){
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   const approve=document.createElement("button");
+   approve.textContent="Approve Demo Record";
+   approve.disabled=role!=="doctor";
+   approve.title=role!=="doctor"?
+    "Doctor demo role required":"";
+   approve.onclick=()=>{
+    if(role!=="doctor")return;
+    item.status="approved";
+    item.approvedBy="doctor-demo";
+    renderAll();
+    notify("Demo record approved. Not clinically verified.");
+   };
+
+   const remove=document.createElement("button");
+   remove.className="danger";
+   remove.textContent="Delete Draft";
+   remove.onclick=()=>{
+    if(!confirm("Delete this fictional draft?"))return;
+    medications=medications.filter(m=>m.id!==item.id);
+    renderAll();
+   };
+
+   actions.append(approve,remove);
+   card.append(actions);
+  }else{
+   card.append(makeText(
+    "p",
+    "Approved using simulated doctor role. "+
+    "Not a valid clinical approval or prescription.",
+    "small muted"
+   ));
+  }
+
+  list.append(card);
+ });
+}
+
+function renderDashboard(){
+ $("patientCount").textContent=patients.length;
+ $("consultationCount").textContent=consultations.length;
+ $("medicationCount").textContent=medications.length;
+}
+
+function renderAll(){
+ renderDashboard();
+ renderPatients();
+ renderConsultations();
+ renderMedications();
+}
+
+populatePatientSelectors();
+renderAll();
+</script>
+</body>
+</html>
