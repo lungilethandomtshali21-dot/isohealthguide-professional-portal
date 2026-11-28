@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IsoHealthGuide SA | Permission Testing</title>
+<style>
+*{box-sizing:border-box}
+body{
+ font-family:system-ui,Arial,sans-serif;
+ background:#f5f8f6;
+ color:#143c34;
+ margin:0;
+ padding:25px;
+}
+main{max-width:780px;margin:auto}
+h1{margin-bottom:5px}
+.card{
+ background:white;
+ border:1px solid #dce8e1;
+ border-radius:14px;
+ padding:22px;
+ margin:18px 0;
+}
+label{display:block;font-weight:700;margin:12px 0 5px}
+input{
+ display:block;width:100%;padding:12px;
+ border:1px solid #cadbd2;border-radius:8px;
+}
+button{
+ background:#146b58;color:white;border:0;
+ padding:12px 16px;border-radius:8px;
+ cursor:pointer;margin:7px 5px 7px 0;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#e9f5ef;color:#146b58}
+.warning{
+ background:#fff4de;padding:15px;border-radius:10px;
+}
+pre{
+ background:#eff5f1;padding:15px;border-radius:9px;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ font-size:13px;max-height:400px;overflow:auto;
+}
+small{color:#697b74}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<h1>IsoHealthGuide SA</h1>
+<p>Phase 6B — Authenticated Permission Testing</p>
+
+<div class="warning">
+<strong>Development testing only.</strong>
+Use fictional accounts and fictional medication
+information. This page is not a clinical application.
+Do not share passwords or access tokens.
+</div>
+
+<section class="card">
+<h2>1. Sign in</h2>
+
+<label for="email">Test account email</label>
+<input id="email" type="email" autocomplete="username">
+
+<label for="password">Password</label>
+<input id="password" type="password"
+autocomplete="current-password">
+
+<button id="login">Sign in</button>
+<button id="logout" class="secondary">Sign out</button>
+
+<p id="session">Not signed in</p>
+</section>
+
+<section class="card">
+<h2>2. Check professional access</h2>
+<button id="checkRole">Check my role</button>
+<button id="checkAssignments">
+Check patient assignments
+</button>
+<p><small>Patients should not receive professional permissions.</small></p>
+</section>
+
+<section class="card">
+<h2>3. Create fictional draft</h2>
+<p>
+A verified professional assigned to the test patient
+should be able to create a draft.
+</p>
+
+<label for="patientId">Assigned demo patient UID</label>
+<input id="patientId" readonly
+placeholder="Load an assignment first">
+
+<button id="createDraft">Create fictional draft</button>
+<p id="draftStatus"></p>
+</section>
+
+<section class="card">
+<h2>4. Read medication records</h2>
+<button id="readRecords">Read visible records</button>
+<p>
+The nurse and doctor should see assigned records.
+The patient should see only approved records.
+</p>
+</section>
+
+<section class="card">
+<h2>5. Attempt approval</h2>
+
+<label for="medicationId">Medication record ID</label>
+<input id="medicationId"
+placeholder="Select a record from the results">
+
+<button id="approve">Attempt approval</button>
+
+<p>
+Doctor: approval should succeed for an assigned draft.
+Nurse and patient: approval must be denied.
+</p>
+</section>
+
+<section class="card">
+<h2>Test results</h2>
+<pre id="output" aria-live="polite">
+Ready to begin testing.
+</pre>
+<button id="clear" class="secondary">Clear results</button>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const SUPABASE_URL =
+ "https://okgthmbbvpsrjovvmwib.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_4CRZMDFAZ2sq0mPdQomphA_eNB-sfN-";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   persistSession:false,
+   autoRefreshToken:false,
+   detectSessionInUrl:false
+  }
+ }
+);
+
+const $=id=>document.getElementById(id);
+let currentUser=null;
+
+function log(label,value){
+ const output=$("output");
+ const result=typeof value==="string"
+  ?value
+  :JSON.stringify(value,null,2);
+ output.textContent+="\n\n"+label+"\n"+result;
+}
+
+function showError(label,error){
+ log(label,{
+  message:error?.message||String(error),
+  code:error?.code||null
+ });
+}
+
+function requireLogin(){
+ if(!currentUser){
+  log("ACTION BLOCKED","Sign in first.");
+  return false;
+ }
+ return true;
+}
+
+async function run(label,operation){
+ try{
+  await operation();
+ }catch(error){
+  showError(label,error);
+ }
+}
+
+$("login").onclick=()=>run("LOGIN",async()=>{
+ await db.auth.signOut();
+ currentUser=null;
+ $("session").textContent="Not signed in";
+
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||!password){
+  log("LOGIN","Enter email and password.");
+  return;
+ }
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email,password
+ });
+
+ $("password").value="";
+
+ if(error){
+  showError("LOGIN FAILED",error);
+  return;
+ }
+
+ currentUser=data.user;
+ $("session").textContent=
+  "Signed in: "+currentUser.email;
+
+ $("patientId").value="";
+ $("medicationId").value="";
+
+ log("LOGIN SUCCESS",{
+  email:currentUser.email,
+  user_id:currentUser.id
+ });
+});
+
+$("logout").onclick=()=>run("LOGOUT",async()=>{
+ await db.auth.signOut();
+ currentUser=null;
+ $("session").textContent="Not signed in";
+ $("password").value="";
+ $("patientId").value="";
+ $("medicationId").value="";
+ log("LOGOUT","Session ended.");
+});
+
+$("checkRole").onclick=()=>run("ROLE",async()=>{
+ if(!requireLogin())return;
+
+ const {data,error}=await db
+  .from("ihg_professionals")
+  .select(
+   "display_name,profession,verified,can_approve_medications"
+  )
+  .eq("user_id",currentUser.id);
+
+ if(error){
+  showError("ROLE ERROR",error);
+  return;
+ }
+
+ log("MY PROFESSIONAL ROLE",data);
+});
+
+$("checkAssignments").onclick=()=>run(
+ "ASSIGNMENTS",async()=>{
+ if(!requireLogin())return;
+
+ const {data,error}=await db
+  .from("ihg_patient_assignments")
+  .select("patient_id")
+  .eq("professional_id",currentUser.id);
+
+ if(error){
+  showError("ASSIGNMENT ERROR",error);
+  return;
+ }
+
+ log("MY PATIENT ASSIGNMENTS",data);
+
+ if(data?.length){
+  $("patientId").value=data[0].patient_id;
+  log("PATIENT SELECTED",
+   "First assigned fictional patient loaded.");
+ }else{
+  $("patientId").value="";
+ }
+});
+
+$("createDraft").onclick=()=>run("CREATE DRAFT",async()=>{
+ if(!requireLogin())return;
+
+ const patientId=$("patientId").value;
+ if(!patientId){
+  log("CREATE DRAFT",
+   "Load an assigned patient first.");
+  return;
+ }
+
+ const {data,error}=await db
+  .from("ihg_medication_instructions")
+  .insert({
+   patient_id:patientId,
+   author_id:currentUser.id,
+   medication_name:"Fictional Test Medicine",
+   instructions:
+    "Fictional training instructions. Not for use.",
+   schedule_description:"Test schedule only",
+   status:"draft"
+  })
+  .select("id,status,patient_id")
+  .single();
+
+ if(error){
+  showError("DRAFT REJECTED",error);
+  return;
+ }
+
+ $("medicationId").value=data.id;
+ $("draftStatus").textContent="Demo draft created.";
+ log("DRAFT CREATED",data);
+});
+
+$("readRecords").onclick=()=>run("READ RECORDS",async()=>{
+ if(!requireLogin())return;
+
+ const {data,error}=await db
+  .from("ihg_medication_instructions")
+  .select(
+   "id,patient_id,medication_name,status,approved_at"
+  )
+  .order("created_at",{ascending:false})
+  .limit(20);
+
+ if(error){
+  showError("READ ERROR",error);
+  return;
+ }
+
+ log("VISIBLE MEDICATION RECORDS",data);
+
+ if(data?.length){
+  $("medicationId").value=data[0].id;
+ }
+});
+
+$("approve").onclick=()=>run("APPROVAL",async()=>{
+ if(!requireLogin())return;
+
+ const id=$("medicationId").value.trim();
+ if(!id){
+  log("APPROVAL","Enter a medication record ID.");
+  return;
+ }
+
+ const {error}=await db.rpc(
+  "ihg_approve_medication",
+  {p_medication_id:id}
+ );
+
+ if(error){
+  showError("APPROVAL DENIED OR FAILED",error);
+  return;
+ }
+
+ log("APPROVAL SUCCESS",
+  "Database accepted the approval request.");
+});
+
+$("clear").onclick=()=>{
+ $("output").textContent="Results cleared.";
+};
+</script>
+</body>
+</html>
